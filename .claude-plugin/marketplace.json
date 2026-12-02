@@ -1,7 +1,7 @@
 {
   "name": "quick-research",
   "owner": {
-    "name": "Yuta Kondo"
+    "name": "knk1313"
   },
   "description": "quick-research スキルを Claude Code プラグインとして配布するマーケットプレイス",
   "plugins": [
