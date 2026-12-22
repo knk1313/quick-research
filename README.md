@@ -34,7 +34,7 @@
 
 ### Claudeアプリ
 
-1. [Releases](https://github.com/knk1313/quick-research/releases)から`quick-research.zip`を取る。手元で作るときは`bash scripts/build-zip.sh`を実行する（`dist/quick-research.zip`ができる）
+1. [Releases](https://github.com/knk1313/quick-research/releases)から`quick-research-vX.Y.Z.zip`を取る。手元で作るときは`bash scripts/build-zip.sh`を実行する（`dist/quick-research.zip`ができる）
 2. Claudeアプリの設定の、スキルの画面から、zipをアップロードする
 
 ### 質問する
@@ -44,3 +44,7 @@
 ```text
 HTTPとHTTPSの違いってなんだっけ
 ```
+
+## 版の管理
+
+版は`.claude-plugin/plugin.json`の`version`で管理し、[Semantic Versioning 2.0.0](https://semver.org/lang/ja/)に従います。スキルを変えるPRで一緒に上げます。`main`に入ると、GitHub Actionsが同じ版のタグとReleaseを作ります。変更点は[Releases](https://github.com/knk1313/quick-research/releases)にあります。
