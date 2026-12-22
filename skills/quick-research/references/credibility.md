@@ -1,35 +1,35 @@
-# 出典の信憑性と、照合の結果の読み方
+# Source credibility, and how to read the matching results
 
-サイトの名前で信用を決めない。出典ごとに手がかりを集め、答えの中で実際にどれだけ支えになったかで評価する。
+Do not decide trust by site name. Gather clues for each source and evaluate it by how much support it actually gave in the answer.
 
-## 出典の記号
+## Source marks
 
-| 記号 | 基準 |
+| Mark | Criteria |
 | --- | --- |
-| ○ | 次のうち2つ以上を満たす：一次情報である／ほかの出典と内容が一致した（`verify.py` の「支えた行」が2以上、またはほかの出典と同じ語を支えた）／日付と書き手か参考文献がある |
-| △ | 1つだけ満たす |
-| × | どれも満たさない。答えの根拠には使わず、使ったときは「（裏付けが弱い）」と添える |
+| ○ | Meets 2 or more of: it is primary information / its content agreed with another source (2 or more in `verify.py`'s 「支えた行」, or it supported the same term as another source) / it has a date and a writer or references |
+| △ | Meets only 1 |
+| × | Meets none. Do not use it as evidence for the answer; when used, add 「（裏付けが弱い）」 |
 
-「一次情報か」は Claude が判断する。話題の当事者（仕様の策定元、製品の開発元、原典の著者、法令の所管）が出したものを一次情報とする。百科事典や解説記事は二次情報だが、参考文献があれば △ 以上になりうる。
+Claude judges 「一次情報か」 (whether it is primary information). What the party concerned published (the body that sets the specification, the product's developer, the author of the original work, the authority over the law) counts as primary information. Encyclopedias and explanatory articles are secondary information, but with references they can be △ or higher.
 
-## 日付の見方
+## How to look at dates
 
-- 事実の質問（版、数値、今の状態）では、日付がない出典、または古い出典（目安：ソフトウェアは1年、制度や統計は2年より前）は、新しい出典で確かめ直すか、答えに「〇〇年時点」と書く
-- 概念の質問では、日付は気にしなくてよい。ただし、Wikipedia のように更新が続く出典は、`modified`（最終更新日）を出典の日付として書く
+- For fact questions (versions, numbers, current state), for a source with no date or an old one (guideline: older than 1 year for software, older than 2 years for institutions and statistics), reconfirm with a newer source, or write 「〇〇年時点」 in the answer
+- For concept questions, dates need not be a concern. However, for sources that keep being updated, such as Wikipedia, write `modified` (last update date) as the source's date
 
-## 照合の結果を直す
+## Fixing the matching results
 
-### 未確認の語
+### Unconfirmed terms (未確認の語)
 
-`verify.py` は、答えの中の年、数値、『』の書名、英字の固有名詞、カタカナの人名（「・」でつないだもの）を抜き出し、出典の本文に同じ文字列があるかを調べる。知識で書いた事実はここで引っかかりやすい。
+`verify.py` extracts the years, numbers, 『』 book titles, Latin-letter proper nouns, and katakana person names (joined with 「・」) in the answer and checks whether the same string is in the source texts. Facts written from knowledge tend to be caught here.
 
-1. まず `grep -n "<語>" <作業フォルダー>/sources/*.txt` で、表記の揺れ（「アレグザンダー」と「アレクサンダー」、全角と半角）を探す。揺れなら、出典の表記に合わせる
-2. 揺れでもなければ、検索の上限に余裕があるときだけ、その語を確かめるページを1件、`gather.py` か `save_source.py` で足す（同じ作業フォルダーに追記される）
-3. それでも見つからなければ、語に「（未確認）」を付けるか、その語を含む記述を削る
+1. First search for notation variants (「アレグザンダー」 and 「アレクサンダー」, full-width and half-width) with `grep -n "<語>" <作業フォルダー>/sources/*.txt` (<語> = the term). If it is a variant, match the source's notation
+2. If it is not a variant, only when there is room within the search limit, add 1 page confirming the term with `gather.py` or `save_source.py` (it is appended to the same working folder)
+3. If still not found, attach 「（未確認）」 to the term, or delete the statement containing it
 
-### 支えが × の行
+### Lines with × support
 
-文字の2-gramの重なりで見ているので、言い換えた行や、知識による説明の行は × になりやすい。
+Support is judged by overlap of character 2-grams, so paraphrased lines and lines explaining from knowledge tend to be ×.
 
-- 説明（「名前があると意図を短く伝えられる」など、一般的な理解）なら、そのまま残してよい
-- 事実（人、年、数、仕様）を述べた行が × なら、未確認の語と同じ手順で直す
+- If it is an explanation (general understanding such as 「名前があると意図を短く伝えられる」), it may stay as is
+- If a line stating a fact (people, years, counts, specifications) is ×, fix it by the same procedure as for unconfirmed terms

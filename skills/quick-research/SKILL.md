@@ -5,77 +5,79 @@ description: 「〇〇ってなんだっけ」「〇〇ってどうなってる�
 
 # quick-research
 
-軽く聞いた質問に、毎回同じ形と深さで、確かめた事実を返す。読み手が求めているのは「すぐ読めて、どこまで信じてよいかがわかる答え」であり、網羅ではない。答えが長い散文になると、結論を探すのに読み手の負担がかかるため、形を固定する。
+Answer casual questions with confirmed facts, in the same form and depth every time. What the reader wants is 「すぐ読めて、どこまで信じてよいかがわかる答え」 (an answer that reads quickly and shows how far to trust it), not completeness. Long prose makes the reader hunt for the conclusion, so fix the form.
 
-`<SKILL>` は、この SKILL.md があるディレクトリの絶対パス。
+Write answers in Japanese.
 
-## 環境を見分ける
+`<SKILL>` is the absolute path of this SKILL.md's directory.
 
-最初に一度だけ、本文の取り方を決める。
+## Identify the environment
 
-- **取得モード**（Claude Code など、手元で動く環境）：`command -v uv` が通り、`curl -sI https://example.com` が応答するとき。`gather.py` でページを取ってきて、関係する段落だけを読む。依存は `uv run` が初回に入れる
-- **保存モード**（Claude アプリなど、実行環境から一般のサイトに通信できない環境）：上のどちらかが通らないとき。ページは Web 検索と Web fetch の機能で読み、根拠にする段落だけを `save_source.py` で保存する
+Once, at the start, decide how to get page bodies.
 
-どちらのモードでも、照合（`verify.py`）は `python3` で動く（標準ライブラリーだけで書いてある）。
+- **Fetch mode (取得モード)** (local environments such as Claude Code): when `command -v uv` succeeds and `curl -sI https://example.com` responds. Fetch with `gather.py` and read only relevant paragraphs. `uv run` installs dependencies on first use
+- **Save mode (保存モード)** (environments that cannot reach general sites, such as the Claude app): when either of the above fails. Read pages with Web search and Web fetch, and save only the paragraphs used as evidence with `save_source.py`
 
-## 流れ
+In both modes, matching (`verify.py`) runs with `python3` (standard library only).
 
-1. 質問を読む（種類、深さ、広げるか、検索語）
-2. 検索して、読むページを選ぶ（広げるときは「広げて調べる」の段に置き換える）
-3. 本文を取る（取得モードは `gather.py`、保存モードは Web fetch と `save_source.py`）
-4. 答えを書く
-5. `verify.py` で照合し、外れたところだけ直す
-6. 返す
+## Flow
 
-作業用のファイルは、スクラッチパッド（なければ一時フォルダー）に `quick-research-<短い名前>/` を作って置く。
+1. Read the question (type, depth, whether to broaden, search terms)
+2. Search and choose pages to read (when broadening, use 「Broad research」 instead)
+3. Get the bodies (`gather.py` in fetch mode; Web fetch and `save_source.py` in save mode)
+4. Write the answer
+5. Match with `verify.py` and fix only what did not pass
+6. Return it
 
-## 1. 質問を読む
+Put working files in `quick-research-<短い名前>/` (short name) in the scratchpad, or a temporary folder.
 
-- **種類**を決める
-  - 概念：意味、仕組み、由来、理由、違い（例：「HTTPとHTTPSの違いってなんだっけ」）。答えの骨組みは知識で書けるが、事実（人名、年、数）は出典で確かめる
-  - 事実：版、日付、数値、仕様、今の状態（例：「Python の最新版は」）。知識は古い可能性があるので、必ず検索で確かめ、出典の日付を見る
-- **深さ**を決める。既定は2。「一言で」「ざっくり」は1、「詳しく」「ちゃんと知りたい」は3（形は `references/answer-format.md`）
-- **解釈**：意味が二通り以上に取れて、答えが大きく変わるときだけ聞き返す。それ以外は、もっともらしい解釈で進め、答えの最後に「〇〇の意味で答えました」と一行書く
-- **広げるか**を決める。次のどれかに当たるときは、手順2と3の代わりに「広げて調べる」の段で集める。当たらなければ、一人で調べる
-  - 2つ以上のものを、複数の観点で比べる問い（例：「uv と pip と Poetry、どれを使えばいい？」）
-  - 理由や経緯を、複数の側面から掘る問い（例：「なんで日本ではキャッシュレス決済の普及が遅れたの」）
-  - 深さ3で、検索5回・ページ5件では足りないと見込める問い
+## 1. Read the question
 
-  用語の意味や、版・日付のような一言で答えられる問いは広げない
-- **検索語**を2〜3個作る。分野の一次情報が英語に多いなら（ソフトウェア、学術）、英語の検索語を1つ入れる
+- Decide the **type**
+  - Concept (概念): meaning, mechanism, origin, reason, difference (example: 「HTTPとHTTPSの違いってなんだっけ」). Write the skeleton from knowledge, but confirm facts (names, years, counts) with sources
+  - Fact (事実): version, date, numbers, specification, current state (example: 「Python の最新版は」). Knowledge may be outdated: always confirm by search and check the source's date
+- Decide the **depth**. The default is 2. 「一言で」「ざっくり」 is 1; 「詳しく」「ちゃんと知りたい」 is 3 (forms: `references/answer-format.md`)
+- **Interpretation**: ask back only when there are 2 or more readings and the answer differs greatly. Otherwise take the most plausible one and end the answer with one line: 「〇〇の意味で答えました」
+- Decide **whether to broaden**. If any of these applies, collect with 「Broad research」 instead of steps 2 and 3. Otherwise research alone
+  - A question comparing 2 or more things from several viewpoints (example: 「uv と pip と Poetry、どれを使えばいい？」)
+  - A question digging into reasons or history from several sides (example: 「なんで日本ではキャッシュレス決済の普及が遅れたの」)
+  - A depth 3 question likely to need more than 5 searches and 5 pages
 
-## 2. 検索して、読むページを選ぶ
+  Do not broaden for a term's meaning or a one-phrase question such as a version or date
+- Make 2 to 3 **search terms**. If the field's primary information is mostly in English (software, academia), include 1 English term
 
-上限は **検索3回、読むページ4件まで**。
+## 2. Search and choose pages to read
 
-- 検索結果から、一次情報を優先して2〜4件を選ぶ。一次情報とは、話題の当事者が出したもの（公式の文書、仕様、原典の書籍や論文、作者の記事）である。まとめサイトや、出典を示さない解説は、ほかに無いときだけ使う
-- 概念の質問でも、最低1件は取る。知識で書いた事実を照合する相手が要るため
-- 上限を超えないと答えられないと分かったら、そこで止めて、分かったことを答えの形で返し、「広げて調べますか」と一度だけ聞く。読み手が「詳しく」「ちゃんと比べて」と頼んでいたなら、聞かずに「広げて調べる」の段に進む。上限を黙って超えない
-- 資料として残したいと言われたら、research-report を勧める
+The limit is **3 searches and 4 pages read**.
 
-## 広げて調べる
+- Choose 2 to 4 results, preferring primary information: what the party concerned published (official documents, specifications, original books and papers, the creator's articles). Use summary sites and unsourced explanations only when there is nothing else
+- Even for a concept question, get at least 1, to match facts written from knowledge against
+- If you cannot answer within the limit, stop, return what you found in the answer form, and ask only once: 「広げて調べますか」. If the reader had asked for 「詳しく」「ちゃんと比べて」, proceed to the 「Broad research」 stage without asking. Do not silently exceed the limit
+- If told they want to keep it as a document, recommend research-report
 
-広げると決めたときは、手順2と3を次の5段に置き換える。答えの書き方、照合、返し方（手順4〜6）は変えない。答えはこれまでどおり会話で返し、ファイルは渡さない。
+## Broad research
 
-Agent ツール（サブエージェントを立てる道具）がない環境では広げない。手順2の上限で止まり、分かったことを答えの形で返して、調べきれなかった範囲を「注意」に書く。
+When you decide to broaden, replace steps 2 and 3 with the following 5 stages. Writing, matching, and returning (steps 4 to 6) do not change. Answer in the conversation as before; hand over no file.
 
-サブエージェントのモデルは、担当（手順5で穴だけを頼む追加の調査を含む）のすべてを Sonnet で立てる。Agent ツールなら `model: "sonnet"` を指定する。並列にすると、本数のぶんだけ使用量が増えるためである。完了の形とサブ質問への分け方（計画）、答えの組み立て、照合は、担当に任せず親が自分で行う。利用者がモデルを指定したときは、その指定に従う。
+Do not broaden without the Agent tool (for starting subagents). Stop at the limit of step 2, return what you found in the answer form, and write the range you could not research in 「注意」.
 
-1. **完了の形を決める**：答えの一言で何が言えれば終わりかを、一文で書く（例：「uv を選ぶべき場面と、pip で足りる場面が言える」）。この文に効かないサブ質問は立てない
-2. **サブ質問に分ける**：重ならない2〜4本にする。観点、対象、期間、情報源のどれかで分け、それぞれが完了の形のどこを埋めるかを言えるようにする。2本で足りるなら2本にする（担当が1つ増えるごとに、使うトークンが増えるため）
-3. **担当に頼む**：サブ質問ごとに担当を1つ、同じ応答の中でまとめて立てる。依頼文には次の6つを書く
-   - 目的：答えたいサブ質問と、それが完了の形のどこを埋めるか
-   - 範囲：調べる観点、対象、期間と、ほかの担当が受け持つ範囲（重ねないため）
-   - 情報源：一次情報を優先する。検索結果のスニペットで済ませず、ページの本文で確かめる
-   - 上限：検索とページの読み込みを合わせて10〜15回まで。上限に達したら、そこまでに確かめた分と、残った穴を返す
-   - 返す形：下の「担当が返すもの」の形
-   - しないこと：答えをまとめない（まとめるのは親）、ファイルを書かない
-4. **集めてそろえる**：ほとんどの担当が返し、1つだけ返らないときは、その担当を待たずに進む。返ってきた出典を、親が1件ずつ順に `save_source.py` で保存する（担当が並列に保存すると、出典の番号がぶつかるため）。取得モードでも、担当の出典は `save_source.py` で保存する
-5. **穴を埋める**：完了の形に足りない穴があるときだけ、追加の調査を1回だけ行う。親が検索3回・ページ4件までで埋めるか、穴だけを担当1つに頼む。それでも埋まらない穴は「注意」に書く
+Start all subagent workers (担当, including stage 5's gap research) on Sonnet. With the Agent tool, specify `model: "sonnet"`, because parallel usage grows with the number of workers. The parent itself does the planning (done state, sub-questions), assembles the answer, and matches. Follow a model the user specifies.
 
-### 担当が返すもの
+1. **Decide the done state**: write in one sentence what the one-phrase answer must be able to say to finish (example: 「uv を選ぶべき場面と、pip で足りる場面が言える」). Do not set up sub-questions that do not affect this sentence
+2. **Split into sub-questions**: make 2 to 4 non-overlapping ones. Split by viewpoint, subject, period, or source, so you can say which part of the done state each fills. If 2 are enough, make 2 (each added worker costs tokens)
+3. **Ask the workers**: start one worker per sub-question, all in the same response. Put these 6 in the request
+   - Purpose: the sub-question to answer and which part of the done state it fills
+   - Scope: viewpoint, subject, period, and what other workers cover (to avoid overlap)
+   - Information sources: prefer primary information. Confirm in the page body, not search snippets
+   - Limit: up to 10 to 15 searches and page reads combined. On reaching the limit, return what has been confirmed so far and the remaining gaps
+   - Return format: the form in 「What each worker returns」 below
+   - What not to do: do not compose the answer (the parent does) or write files
+4. **Collect and align**: if most workers have returned and only 1 has not, proceed without it. The parent saves the returned sources 1 at a time with `save_source.py` (parallel saves collide on source numbers). In fetch mode too, save the workers' sources with `save_source.py`
+5. **Fill the gaps**: only when the done state has a gap, do additional research only once. The parent fills it with up to 3 searches and 4 pages, or asks one worker about just the gap. Write gaps still unfilled in 「注意」
 
-根拠の段落は、`save_source.py` にそのまま渡せる形で返させる。
+### What each worker returns
+
+Have evidence paragraphs returned in a form `save_source.py` accepts as is.
 
 ```markdown
 ## <サブ質問>
@@ -99,24 +101,24 @@ Agent ツール（サブエージェントを立てる道具）がない環境�
 - <確かめられなかったこと。なければ「なし」>
 ```
 
-保存するときは、URL、タイトル、発行者、日付を `--url`、`--title`、`--site`、`--published` に渡し、参考文献が「ある」なら `--has-references` を付ける。保存した順に出典の番号が付くので、答えの `[1]` はその番号にそろえる。
+When saving, pass the URL, title, publisher, and date to `--url`, `--title`, `--site`, and `--published`, and add `--has-references` if the reference list is 「ある」. Numbers follow save order; align `[1]` in the answer with them.
 
-## 3. 本文を取る
+## 3. Get the bodies
 
-### 取得モード
+### Fetch mode
 
 ```bash
 uv run <SKILL>/scripts/gather.py --out <作業フォルダー> \
   --query "検索語1" --query "検索語2" URL1 URL2 ...
 ```
 
-出典ごとに、日付、書き手、参考文献の有無と、質問に関係する段落（既定で上位4つ）だけを出す。ページを WebFetch で丸ごと読まない（トークンを使いすぎるため）。抜粋で足りないときだけ、`<作業フォルダー>/sources/<番号>.txt` を grep して前後を読む。
+Per source it outputs only the date, writer, presence of references, and relevant paragraphs (top 4 by default). Do not read whole pages with WebFetch (it uses too many tokens). Only when the excerpts are not enough, grep `<作業フォルダー>/sources/<番号>.txt` (<作業フォルダー> = the working folder, <番号> = number) and read the surroundings.
 
-`取得できなかった` と出たページ（ログインが要る、JavaScript で描くページなど）は、WebFetch で読み、保存モードと同じく `save_source.py` で保存する。
+For pages reported as `取得できなかった` (login required, pages drawn with JavaScript, and so on), read them with WebFetch and save with `save_source.py` as in save mode.
 
-### 保存モード
+### Save mode
 
-Web fetch でページを読み、答えの根拠にする段落を、原文のまま（言い換えず、一字一句そのまま）保存する。ページ全体は保存しない（書き写す分だけトークンを使うため）。目安は1件あたり2〜6段落。
+Read the page with Web fetch and save the evidence paragraphs verbatim, without paraphrase. Do not save the whole page (copying uses tokens). Aim for 2 to 6 paragraphs per source.
 
 ```bash
 python3 <SKILL>/scripts/save_source.py --work <作業フォルダー> \
@@ -125,33 +127,33 @@ python3 <SKILL>/scripts/save_source.py --work <作業フォルダー> \
 EOF
 ```
 
-- 日付は、ページにある公開日か最終更新日。なければ `--published` を省く
-- ページに参考文献や脚注の節があれば `--has-references` を付ける
-- 保存した段落にない事実は照合で `未確認` になる。答えに使う事実（人、年、数、名前）を含む段落を、漏らさず保存する
+- The date is the publication date or last update date on the page. Omit `--published` if there is none
+- Add `--has-references` if the page has a references or footnotes section
+- Facts not in the saved paragraphs become `未確認` in matching. Save every paragraph containing facts used in the answer (people, years, counts, names)
 
-## 4. 答えを書く
+## 4. Write the answer
 
-`references/answer-format.md` の形で `<作業フォルダー>/answer.md` に書く。次を守る。
+Write to `<作業フォルダー>/answer.md` in the form of `references/answer-format.md`. Follow these.
 
-- **一言は事実で書く**：誰が、いつ、何を、いくつ、を入れる。「〜だから」「〜のため」のような抽象的な言い換えだけで終えない
-- 要点の各行は、抜粋か知識のどちらかに基づく一つの事実か説明にする。推測は「〜と考えられる」と書き、事実と分ける
-- 出典が食い違うときは、両方を書き、どちらが新しいか、どちらが一次情報かを添える
-- 出典の番号は `gather.py` の番号（`[1]`）にそろえる
+- **Write 一言 (the one-phrase answer) with facts**: include who, when, what, and how many. Do not end with only an abstract rephrasing such as 「〜だから」「〜のため」
+- Make each line of 要点 (key points) one fact or explanation based on either an excerpt or knowledge. Write guesses as 「〜と考えられる」 and separate them from facts
+- When sources disagree, write both and add which is newer and which is primary information
+- Align source numbers with the numbers of `gather.py` (`[1]`)
 
-## 5. 照合する
+## 5. Match
 
 ```bash
 python3 <SKILL>/scripts/verify.py --answer <作業フォルダー>/answer.md --work <作業フォルダー>
 ```
 
-出力は3つ。読み方と直し方は `references/credibility.md` にある。
+There are 3 outputs. See `references/credibility.md` to read and fix them.
 
-- **確かめられる語**：年、数値、書名、英字の固有名詞、カタカナの人名が、どの出典の本文にあるか。`未確認` の語は、(a) 抜粋や本文の grep で裏付けが見つかれば出典を足す、(b) 見つからなければ「（未確認）」を付けるか、その語を削る
-- **一言・要点の支え**：各行を支える出典の数（○ 2つ以上、△ 1つ、× なし）。文字の重なりによる目安なので、× の行は、説明の文（知識による説明）なら残してよい。事実を述べた行が × なら、(a) か (b) で直す
-- **出典の手がかり**：日付、書き手、参考文献、支えた行の数。これを見て、出典の一覧に記号を付ける
+- **Checkable terms (確かめられる語)**: which source texts contain the years, numbers, book titles, Latin-letter proper nouns, and katakana names. For a `未確認` term, (a) if excerpts or a grep of the body support it, add the source; (b) if not, attach 「（未確認）」 or delete the term
+- **Support for 一言 and 要点**: sources supporting each line (○ 2 or more, △ 1, × none). It is a character-overlap guide, so a × line may stay if it is explanation from knowledge. If a line stating a fact is ×, fix it by (a) or (b)
+- **Source clues**: date, writer, references, lines supported. Mark the source list from these
 
-直すのは1回だけ。直した後にもう一度 `verify.py` を実行し、残った未確認の語は、答えの中で「（未確認）」と分かるようにして返す。
+Fix only once. Then run `verify.py` once more and return the answer, showing remaining unconfirmed terms as 「（未確認）」.
 
-## 6. 返す
+## 6. Return
 
-`answer.md` の中身を、そのまま会話に出す（ファイルは渡さない）。作業の経過（何回検索したか、照合の結果の表）は書かない。読み手が見たいのは答えだけである。
+Output `answer.md` to the conversation as is (no file). Do not write work progress (search count, matching table). The reader wants only the answer.
