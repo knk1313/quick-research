@@ -1,8 +1,8 @@
-# 答えの形
+# Answer form
 
-深さは3段階。既定は2。どの深さでも、節の名前と順番は変えない（毎回同じ場所に同じものがあると、読み手は探さずに済む）。
+There are 3 depth levels. The default is 2. At every depth, do not change the section names or order (with the same things in the same place every time, the reader need not search).
 
-## 深さ2（既定）
+## Depth 2 (default)
 
 ```markdown
 **一言**：<事実で1〜2文。誰が・いつ・何を・いくつ、を入れる>
@@ -21,18 +21,18 @@
 **次に聞けること**：<質問の候補を2〜3個、「／」で区切る>
 ```
 
-- 一言：質問への直接の答え。「〜だから」だけで終えず、根拠になる事実（人、年、数、名前）を入れる
-- 要点：一行に一つのことだけを書く。一言の言い換えを繰り返さない
-- 出典の記号：`references/credibility.md` の基準で付ける
-- 全体で、日本語でおよそ400〜700字に収める
+- 一言: the direct answer to the question. Do not end with only 「〜だから」; include the facts that serve as grounds (people, years, numbers, names)
+- 要点: write only one thing per line. Do not repeat a rephrasing of 一言
+- Source marks: assign by the criteria in `references/credibility.md`
+- Keep the whole within roughly 400 to 700 Japanese characters
 
-## 深さ1（「一言で」「ざっくり」）
+## Depth 1 (「一言で」「ざっくり」)
 
-一言と出典だけ。
+Only 一言 and the sources.
 
-## 深さ3（「詳しく」「ちゃんと知りたい」）
+## Depth 3 (「詳しく」「ちゃんと知りたい」)
 
-深さ2に、次の2節を要点の後に足す。出典は5件まで、検索の上限は5回にする。
+Add the following 2 sections to depth 2 after 要点. Up to 5 sources, and the search limit is 5.
 
 ```markdown
 **背景**：<成り立ちや歴史を3〜5文>
@@ -42,16 +42,16 @@
 | --- | --- | --- |
 ```
 
-## 広げて調べたとき
+## After broad research
 
-節の名前と順番は、深さ1〜3と同じにする。違うのは次の2点だけ。
+Keep the section names and order the same as depths 1 to 3. Only the following 2 points differ.
 
-- 比べる問いなら、深さ2でも **比較** の表を要点の後に足す
-- 出典は8件までにする。答えに使わなかった出典は載せない
+- For a comparison question, add the **比較** (comparison) table after 要点 even at depth 2
+- Up to 8 sources. Do not list sources not used in the answer
 
-## 例（深さ2）
+## Example (depth 2)
 
-質問：「HTTPとHTTPSの違いってなんだっけ」
+Question: 「HTTPとHTTPSの違いってなんだっけ」
 
 ```markdown
 **一言**：HTTPS は、HTTP の通信を TLS（もとは SSL）で暗号化したもので、1994年に Netscape が自社のブラウザー Netscape Navigator のために作った。URL は `https://` で始まり、既定のポートは HTTP の80に対して443を使う [2][3]。
