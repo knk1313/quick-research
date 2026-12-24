@@ -32,6 +32,8 @@ SECTION = re.compile(r"^\s*(\*\*[^*]+\*\*|#+\s)")
 
 YEAR = re.compile(r"(?<!\d)(1[5-9]\d\d|20\d\d)(?!\d)")
 NUMBER = re.compile(r"(?<![\d.])(\d+(?:[.,]\d+)+|\d{2,})(?![\d])")
+NUMBER_TOKEN = re.compile(r"\d{1,3}(?:,\d{3})+(?!\d)(?:\.\d+)*|\d+(?:\.\d+)*")
+DOTTED_DATE = re.compile(r"(?:19|20)\d\d\.\d{1,2}\.\d{1,2}")
 BOOK = re.compile(r"『([^』]+)』")
 LATIN = re.compile(r"(?<![A-Za-z0-9])([A-Z][A-Za-z0-9+#.-]*(?:\s+(?:of|the|and|de|von|van|[A-Z][A-Za-z0-9+#.-]*))*)")
 KATAKANA_NAME = re.compile(r"([ァ-ヴー]+(?:・[ァ-ヴー]+)+)")
@@ -100,9 +102,18 @@ def checkable_terms(lines: list[str]) -> list[tuple[str, str]]:
     return found
 
 
-def number_variants(term: str) -> list[str]:
-    n = norm(term)
-    return list({n, n.replace(",", "")})
+def number_tokens(text: str) -> set[str]:
+    """文章に出てくる数を、1つずつ桁区切りのコンマを外して取り出す。「2026.12.15」の形の日付は、年・月・日にも分ける。"""
+    # 「①」や「²」は NFKC でふつうの数字になり、隣の数とつながってしまうので先に外す
+    text = "".join(" " if unicodedata.category(c) == "No" else c for c in text)
+    tokens = {t.replace(",", "") for t in NUMBER_TOKEN.findall(unicodedata.normalize("NFKC", text))}
+    dates = [t.split(".") for t in tokens if DOTTED_DATE.fullmatch(t)]
+    return tokens.union(*dates)
+
+
+def has_number(term: str, tokens: set[str]) -> bool:
+    """数が出典にあるか。「19」を「2019」や「1,900」の一部で確かめたことにしない。「3.14」は「3.14.2」でもよい。"""
+    return all(any(t == n or t.startswith(n + ".") for t in tokens) for n in number_tokens(term))
 
 
 def main() -> int:
@@ -120,6 +131,7 @@ def main() -> int:
         if p.exists():
             texts[s["id"]] = p.read_text()
     normed = {sid: norm(t) for sid, t in texts.items()}
+    numbers = {sid: number_tokens(t) for sid, t in texts.items()}
     grams = {sid: bigrams(t) for sid, t in texts.items()}
 
     answer = Path(args.answer).read_text()
@@ -129,8 +141,10 @@ def main() -> int:
     unconfirmed = []
     print("## 確かめられる語")
     for kind, term in checkable_terms(body):
-        variants = number_variants(term) if kind in ("年", "数値") else [norm(term)]
-        hits = [sid for sid, t in normed.items() if any(v in t for v in variants)]
+        if kind in ("年", "数値"):
+            hits = [sid for sid, tokens in numbers.items() if has_number(term, tokens)]
+        else:
+            hits = [sid for sid, t in normed.items() if norm(term) in t]
         mark = "OK" if hits else "未確認"
         if not hits:
             unconfirmed.append(term)
