@@ -59,6 +59,20 @@ class VerifyTest(unittest.TestCase):
         r = run(answer, SOURCE)
         self.assertEqual(r.returncode, 0, r.stdout)
 
+    def test_number_inside_another_number_is_unconfirmed(self):
+        source = "2019年に公開され、版は3.15、利用者は1,420人である。"
+        for wrong in ("19個", "15個", "420人", "42個", "3.1"):
+            with self.subTest(wrong):
+                r = run(f"**一言**：ミナトの数は{wrong}である。\n", source)
+                self.assertEqual(r.returncode, 1, r.stdout)
+
+    def test_same_number_in_another_notation_is_confirmed(self):
+        source = "2026.12.15に版3.14.2を公開した。利用者は１３，０００人、拠点は10,15,20の3案。範囲は2019-2021年。①1998年に始まる。速さは1.5倍"
+        for right in ("2026年12月15日", "3.14", "3.14.2", "13000人", "13,000人", "20案", "2021年", "1998年", "1.5倍"):
+            with self.subTest(right):
+                r = run(f"**一言**：ミナトの数は{right}である。\n", source)
+                self.assertEqual(r.returncode, 0, r.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
