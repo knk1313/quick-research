@@ -73,6 +73,18 @@ class VerifyTest(unittest.TestCase):
                 r = run(f"**一言**：ミナトの数は{right}である。\n", source)
                 self.assertEqual(r.returncode, 0, r.stdout)
 
+    def test_text_right_after_url_is_checked(self):
+        # URL の直後に空白なしで続く文を、URL の一部として捨てない
+        source = "ミナトのURLは`minato://`で始まり、既定のポートは8042である。"
+        for url in ("`https://`", "https://example.com/1999", "（https://example.com/）", "[公式](https://example.com/?v=1999)"):
+            with self.subTest(url):
+                r = run(f"**一言**：{url}で始まり、既定のポートは9999で、2021年に公開された。\n", source)
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn("未確認\t数値\t9999", r.stdout)
+                self.assertIn("未確認\t年\t2021", r.stdout)
+                # URL の中の数は照合しない
+                self.assertNotIn("1999", r.stdout.split("## 一言・要点の支え")[0])
+
 
 if __name__ == "__main__":
     unittest.main()
