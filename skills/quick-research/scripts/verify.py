@@ -37,7 +37,8 @@ DOTTED_DATE = re.compile(r"(?:19|20)\d\d\.\d{1,2}\.\d{1,2}")
 BOOK = re.compile(r"『([^』]+)』")
 LATIN = re.compile(r"(?<![A-Za-z0-9])([A-Z][A-Za-z0-9+#.-]*(?:\s+(?:of|the|and|de|von|van|[A-Z][A-Za-z0-9+#.-]*))*)")
 KATAKANA_NAME = re.compile(r"([ァ-ヴー]+(?:・[ァ-ヴー]+)+)")
-URL = re.compile(r"https?://\S+")
+# URL に使える文字だけを取る。日本語は URL のあとに空白を入れずに続くので、空白までを URL とみなすと、続く文を捨ててしまう
+URL = re.compile(r"https?://[A-Za-z0-9\-._~:/?#\[\]@!$&'()*+,;=%]*")
 JA_ONLY_KANA = re.compile(r"^[ぁ-ゖー、。・]+$")
 
 # 一般的すぎて照合の意味がない英字
