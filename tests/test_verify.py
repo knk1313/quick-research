@@ -73,6 +73,21 @@ class VerifyTest(unittest.TestCase):
                 r = run(f"**一言**：ミナトの数は{right}である。\n", source)
                 self.assertEqual(r.returncode, 0, r.stdout)
 
+    def test_latin_name_inside_another_word_is_unconfirmed(self):
+        source = "人工知能（artificial intelligence）を使うJavaScriptのエンジンで、metadataとGPT-41を扱う。"
+        for wrong in ("Intel", "Java", "Meta", "Script", "GPT-4"):
+            with self.subTest(wrong):
+                r = run(f"**一言**：ミナトは{wrong}を使う。\n", source)
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn(f"未確認\t固有名詞\t{wrong}", r.stdout)
+
+    def test_same_latin_name_in_another_form_is_confirmed(self):
+        source = "Python3とLLMsとNode.jsとＡｐｐｌｅのチップで動く。Visual\nStudio Code、github、GPT-4.1、C++に対応する。"
+        for right in ("Python", "LLM", "Node", "Node.js", "Apple", "Visual Studio Code", "GitHub", "GPT-4", "GPT-4.1", "C++"):
+            with self.subTest(right):
+                r = run(f"**一言**：ミナトは{right}に対応する。\n", source)
+                self.assertEqual(r.returncode, 0, r.stdout)
+
     def test_text_right_after_url_is_checked(self):
         # URL の直後に空白なしで続く文を、URL の一部として捨てない
         source = "ミナトのURLは`minato://`で始まり、既定のポートは8042である。"
