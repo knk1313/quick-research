@@ -117,6 +117,17 @@ def has_number(term: str, tokens: set[str]) -> bool:
     return all(any(t == n or t.startswith(n + ".") for t in tokens) for n in number_tokens(term))
 
 
+def has_latin(term: str, text: str) -> bool:
+    """英字の固有名詞が出典にあるか。「Java」を「JavaScript」の、「Intel」を「intelligence」の一部で確かめたことにしない。
+
+    複数形の「s」と、後ろに続く版の数字（「Python3」）は、同じ語とみなす。text は小文字の NFKC にして渡す。
+    """
+    words = unicodedata.normalize("NFKC", term).lower().split()
+    name = r"\s*".join(map(re.escape, words))
+    end = r"(?!\d)" if words[-1][-1].isdigit() else ""
+    return re.search(rf"(?<![a-z]){name}{end}s?(?![a-z])", text) is not None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--answer", required=True)
@@ -132,6 +143,7 @@ def main() -> int:
         if p.exists():
             texts[s["id"]] = p.read_text()
     normed = {sid: norm(t) for sid, t in texts.items()}
+    lowered = {sid: unicodedata.normalize("NFKC", t).lower() for sid, t in texts.items()}
     numbers = {sid: number_tokens(t) for sid, t in texts.items()}
     grams = {sid: bigrams(t) for sid, t in texts.items()}
 
@@ -144,6 +156,8 @@ def main() -> int:
     for kind, term in checkable_terms(body):
         if kind in ("年", "数値"):
             hits = [sid for sid, tokens in numbers.items() if has_number(term, tokens)]
+        elif kind == "固有名詞":
+            hits = [sid for sid, t in lowered.items() if has_latin(term, t)]
         else:
             hits = [sid for sid, t in normed.items() if norm(term) in t]
         mark = "OK" if hits else "未確認"

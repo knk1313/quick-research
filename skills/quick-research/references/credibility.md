@@ -21,7 +21,7 @@ Claude judges 「一次情報か」 (whether it is primary information). What th
 
 ### Unconfirmed terms (未確認の語)
 
-`verify.py` extracts the years, numbers, 『』 book titles, Latin-letter proper nouns, and katakana person names (joined with 「・」) in the answer and checks whether the same string is in the source texts. Facts written from knowledge tend to be caught here.
+`verify.py` extracts the years, numbers, 『』 book titles, Latin-letter proper nouns, and katakana person names (joined with 「・」) in the answer and checks whether the same string is in the source texts. Numbers and Latin-letter names must match as a whole (「Java」 is not confirmed by 「JavaScript」). Facts written from knowledge tend to be caught here.
 
 1. First search for notation variants (「アレグザンダー」 and 「アレクサンダー」, full-width and half-width) with `grep -n "<語>" <作業フォルダー>/sources/*.txt` (<語> = the term). If it is a variant, match the source's notation
 2. If it is not a variant, only when there is room within the search limit, add 1 page confirming the term with `gather.py` or `save_source.py` (it is appended to the same working folder)
